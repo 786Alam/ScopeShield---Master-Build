@@ -41,6 +41,20 @@ export type EvidencePackPreset =
   | 'uat_scope_signoff'
   | 'external_auditor_compliance';
 
+export type AiProvider =
+  | 'gemini'
+  | 'openrouter'
+  | 'openai'
+  | 'claude'
+  | 'deepseek';
+
+export interface AiConfig {
+  provider: AiProvider;
+  model: string;
+  byok_api_key: string;
+  scrub_pii_before_llm: boolean;
+}
+
 export interface WorkspaceConfig {
   id: string;
   agency_name: string;
@@ -50,6 +64,7 @@ export interface WorkspaceConfig {
   retention_days: 90 | 730 | 2555;
   theme: 'dark' | 'light';
   active_role: UserRole;
+  ai_config?: AiConfig;
 }
 
 export interface ScopeItem {

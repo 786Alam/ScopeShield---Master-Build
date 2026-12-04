@@ -12,11 +12,13 @@ import {
   Shield,
   ShieldCheck,
   ShieldOff,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { INDUSTRY_LABELS } from '../components/Layout';
 import { NewProjectModal } from '../components/NewProjectModal';
+import { SowRiskScannerModal } from '../components/SowRiskScannerModal';
 import type { BillingModel, ChangeOrderStatus, ScopeItem } from '../types';
 
 const BILLING_MODEL_LABELS: Record<BillingModel, string> = {
@@ -88,6 +90,7 @@ export function ProjectsScopeGuard() {
     'all',
   );
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+  const [isRiskModalOpen, setIsRiskModalOpen] = useState(false);
   const [isLocking, setIsLocking] = useState(false);
 
   // Inline draft deliverable form
@@ -563,6 +566,19 @@ export function ProjectsScopeGuard() {
                       <span className="font-mono text-[var(--text-primary)]">
                         {activeProject.current_version}
                       </span>
+                      {activeProject.last_risk_score !== null && (
+                        <span
+                          className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                            activeProject.last_risk_score > 65
+                              ? 'border-rose-500/35 bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                              : activeProject.last_risk_score >= 35
+                                ? 'border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                                : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                          }`}
+                        >
+                          Risk Score: {activeProject.last_risk_score}/100
+                        </span>
+                      )}
                     </div>
                     <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
                       {activeProject.client_name}
@@ -579,22 +595,40 @@ export function ProjectsScopeGuard() {
                   {/* Primary Header Actions */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {activeProject.status === 'draft' ? (
-                      <button
-                        type="button"
-                        onClick={() => void handleLockScope()}
-                        disabled={isLocking}
-                        style={{ backgroundColor: 'var(--brand-accent)' }}
-                        className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60 transition-opacity whitespace-nowrap cursor-pointer"
-                      >
-                        <Lock className="h-3.5 w-3.5" />
-                        <span>
-                          {isLocking
-                            ? 'Locking SOW...'
-                            : 'Lock Scope (v1.0)'}
-                        </span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setIsRiskModalOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--brand-accent)] hover:bg-[var(--bg-elevated)] transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <Sparkles className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+                          <span>Run AI Risk Scan</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleLockScope()}
+                          disabled={isLocking}
+                          style={{ backgroundColor: 'var(--brand-accent)' }}
+                          className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60 transition-opacity whitespace-nowrap cursor-pointer"
+                        >
+                          <Lock className="h-3.5 w-3.5" />
+                          <span>
+                            {isLocking
+                              ? 'Locking SOW...'
+                              : 'Lock Scope (v1.0)'}
+                          </span>
+                        </button>
+                      </>
                     ) : (
                       <>
+                        <button
+                          type="button"
+                          onClick={() => setIsRiskModalOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--brand-accent)] hover:bg-[var(--bg-elevated)] transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <Sparkles className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+                          <span>Run AI Risk Scan</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() =>
@@ -607,7 +641,13 @@ export function ProjectsScopeGuard() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => navigate('/creep-detector')}
+                          onClick={() =>
+                            navigate(
+                              `/creep-detector?projectId=${encodeURIComponent(
+                                activeProject.id,
+                              )}`,
+                            )
+                          }
                           style={{ backgroundColor: 'var(--brand-accent)' }}
                           className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
                         >
@@ -1029,6 +1069,15 @@ export function ProjectsScopeGuard() {
           handleSelectProject(newProjectId);
         }}
       />
+
+      {/* Pre-Send SOW Ambiguity Scanner Modal */}
+      {activeProject && (
+        <SowRiskScannerModal
+          isOpen={isRiskModalOpen}
+          project={activeProject}
+          onClose={() => setIsRiskModalOpen(false)}
+        />
+      )}
     </div>
   );
 }

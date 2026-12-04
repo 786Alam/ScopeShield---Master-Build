@@ -22,6 +22,8 @@ import {
 } from './components/Layout';
 import { CommandCenter } from './pages/CommandCenter';
 import { ProjectsScopeGuard } from './pages/ProjectsScopeGuard';
+import { CreepDetector } from './pages/CreepDetector';
+import { ChangeOrders } from './pages/ChangeOrders';
 
 function formatCurrency(amount: number, currency = 'USD'): string {
   return new Intl.NumberFormat('en-US', {
@@ -429,24 +431,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<CommandCenter />} />
             <Route path="/projects" element={<ProjectsScopeGuard />} />
-            <Route
-              path="/creep-detector"
-              element={
-                <WorkspacePreviewView
-                  title="AI Creep Detector"
-                  description="Evaluate client Slack threads, emails, or support tickets against locked SOW clauses to flag out-of-scope requests and draft Change Orders."
-                />
-              }
-            />
-            <Route
-              path="/change-orders"
-              element={
-                <WorkspacePreviewView
-                  title="Change Orders Pipeline"
-                  description="Track detected, drafted, sent, and client-approved Change Orders with pricing deltas, schedule adjustments, and signature telemetry."
-                />
-              }
-            />
+            <Route path="/creep-detector" element={<CreepDetector />} />
+            <Route path="/change-orders" element={<ChangeOrders />} />
             <Route
               path="/audit-vault"
               element={
