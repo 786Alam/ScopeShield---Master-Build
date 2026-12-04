@@ -24,6 +24,7 @@ import { CommandCenter } from './pages/CommandCenter';
 import { ProjectsScopeGuard } from './pages/ProjectsScopeGuard';
 import { CreepDetector } from './pages/CreepDetector';
 import { ChangeOrders } from './pages/ChangeOrders';
+import { AuditVault } from './pages/AuditVault';
 
 function formatCurrency(amount: number, currency = 'USD'): string {
   return new Intl.NumberFormat('en-US', {
@@ -433,16 +434,7 @@ export default function App() {
             <Route path="/projects" element={<ProjectsScopeGuard />} />
             <Route path="/creep-detector" element={<CreepDetector />} />
             <Route path="/change-orders" element={<ChangeOrders />} />
-            <Route
-              path="/audit-vault"
-              element={
-                <WorkspacePreviewView
-                  title="Compliance Audit Vault"
-                  description="Tamper-evident SHA-256 hash-chained ledger of every SOW lock, usage increment, webhook event, and client signature with one-click verification."
-                  showChainTest
-                />
-              }
-            />
+            <Route path="/audit-vault" element={<AuditVault />} />
             <Route
               path="/portal/:token"
               element={
